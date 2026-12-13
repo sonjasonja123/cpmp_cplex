@@ -1,9 +1,4 @@
-# Kapacitirani p-medijan problem (CPMP) — egzaktno rešavanje u CPLEX-u
-
-Domaći zadatak iz predmeta **Metaheurističke metode** (master studije, Matematički fakultet, Univerzitet u Beogradu).
-
-- Student: Sonja [prezime], [broj indeksa]
-- Nastavnici: dr Zorica Stanimirović, Kristina Ivanović
+# Matheuristics for the capacitated p-median problem
 
 ## Problem
 
