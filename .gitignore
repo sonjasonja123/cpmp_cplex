@@ -1,0 +1,33 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.VC.db
+*.VC.opendb
+**/x64/Debug/
+**/x64/Release/*.obj
+**/x64/Release/*.pdb
+**/x64/Release/*.iobj
+**/x64/Release/*.ipdb
+**/x64/Release/*.tlog/
+**/x64/Release/*.log
+**/x64/Release/*.recipe
+**/x64/Release/*.ilk
+**/x64/Release/*.exe
+x64/
+
+# CPLEX biblioteke i privremeni fajlovi (licenca, velicina)
+*.dll
+*.nod
+*.sav
+cpxnode*
+*.lp
+
+# Resenja i logovi (veliki fajlovi)
+resenja/
+
+# Python
+__pycache__/
+*.pyc
+/proba.csv
+/rezultati.csv
