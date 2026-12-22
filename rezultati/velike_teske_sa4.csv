@@ -1,0 +1,6 @@
+instanca,n,p,formulacija,status,rezultat,donja_granica,gap_proc,vreme_s,iteracije,cvorovi,validno
+gen_n500_p100,500,100,sa4,dopustivo,15008,14433.49,3.828,7202.55,289948,3187,da
+gen_n500_p120,500,120,sa4,dopustivo,14864,13552.27,8.8249,7200.28,150716,1513,da
+gen_n500_p80,500,80,sa4,dopustivo,16976,16574.78,2.3634,7201.56,902396,9196,da
+gen_n600_p100,600,100,sa4,dopustivo,17797,17225.42,3.2116,4479.03,339272,3418,da
+gen_n600_p120,600,120,sa4,dopustivo,16215,15857.46,2.205,7206.59,282646,3953,da

@@ -25,12 +25,12 @@ import os
 import random
 
 
-def generate(n, p, seed):
+def generate(n, p, seed, rmin=0.8, rmax=0.9): 
     rng = random.Random(seed)
     xs = [rng.randint(0, 1000) for _ in range(n)]
     ys = [rng.randint(0, 1000) for _ in range(n)]
     qs = [rng.randint(1, 100) for _ in range(n)]
-    r = rng.uniform(0.8, 0.9)
+    r = rng.uniform(rmin, rmax) 
     cap = math.ceil(sum(qs) / (p * r))
     return xs, ys, qs, cap, r
 
@@ -52,6 +52,8 @@ def main():
     ap.add_argument("--n", type=int, nargs="+", required=True, help="broj cvorova")
     ap.add_argument("--p", type=int, nargs="+", required=True, help="broj medijana")
     ap.add_argument("--seed", type=int, default=2026, help="osnovni seed")
+    ap.add_argument("--rmin", type=float, default=0.8)
+    ap.add_argument("--rmax", type=float, default=0.9)
     args = ap.parse_args()
 
     os.makedirs(args.out, exist_ok=True)
@@ -61,7 +63,7 @@ def main():
             if p >= n:
                 continue
             seed = args.seed * 1_000_003 + n * 1_009 + p
-            xs, ys, qs, cap, r = generate(n, p, seed)
+            xs, ys, qs, cap, r = generate(n, p, seed, args.rmin, args.rmax)
             name = f"gen_n{n}_p{p}"
             write_instance(os.path.join(args.out, name + ".txt"), n, p, xs, ys, qs, cap)
             rows.append([name, n, p, cap, round(r, 4), sum(qs), seed])
