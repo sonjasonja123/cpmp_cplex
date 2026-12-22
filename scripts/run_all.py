@@ -43,6 +43,7 @@ def main():
     ap.add_argument("--bez4", action="store_true", help="formulacija bez ogranicenja (4)")
     ap.add_argument("--tl", type=float, default=7200, help="vremensko ogranicenje u sekundama")
     ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--pauza", type=int, default=0, help="sekunde odmora posle svake instance")
     args = ap.parse_args()
 
     exe = os.path.abspath(args.exe)
@@ -81,6 +82,9 @@ def main():
             except subprocess.TimeoutExpired:
                 print(f"   {name}: proces prekinut (zaglavio se)")
             print(f"   gotovo za {time.time() - t0:.1f} s")
+            if args.pauza > 0:
+                print(f"   pauza {args.pauza} s (hladjenje)", flush=True)
+                time.sleep(args.pauza)
 
 
 if __name__ == "__main__":

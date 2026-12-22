@@ -31,3 +31,5 @@ __pycache__/
 *.pyc
 /proba.csv
 /rezultati.csv
+
+*_specs.txt

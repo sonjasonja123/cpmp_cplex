@@ -39,56 +39,55 @@
 
 ILOSTLBEGIN
 
-// ----------------------------------------------------------------------------
 //  Instanca
-// ----------------------------------------------------------------------------
+
 struct Instance {
     std::string name;
     int n = 0, p = 0;
     std::vector<double> q;               // potraznje
     std::vector<double> Q;               // kapaciteti
-    std::vector<std::vector<double>> d;  // udaljenosti
+    std::vector<std::vector<double>> d;  // matrica udaljenosti
 };
 
+// putanju do fajla pretvara u samo ime fajla
 static std::string baseName(const std::string& path) {
     size_t slash = path.find_last_of("/\\");
     std::string file = (slash == std::string::npos) ? path : path.substr(slash + 1);
     size_t dot = file.find_last_of('.');
     return (dot == std::string::npos) ? file : file.substr(0, dot);
 }
-
+//ucitava fajl sa instancama i pretvara u strukturu instance
 static Instance readInstance(const std::string& path) {
     std::ifstream in(path);
-    if (!in) throw std::runtime_error("Ne mogu da otvorim fajl: " + path);
+    if (!in) throw std::runtime_error("Fajl ne moze da se otvori: " + path);
 
     Instance inst;
     inst.name = baseName(path);
     in >> inst.n >> inst.p;
-    if (!in || inst.n <= 0 || inst.p <= 0 || inst.p > inst.n)
+    if (!in || inst.n <= 0 || inst.p <= 0 || inst.p > inst.n) //provera vrednosti
         throw std::runtime_error("Neispravno n ili p u fajlu " + path);
 
-    const int n = inst.n;
+    const int n = inst.n; //preimenovanje cvorova
     inst.q.resize(n);
     inst.Q.resize(n);
-    inst.d.assign(n, std::vector<double>(n));
+    inst.d.assign(n, std::vector<double>(n)); //podaci su 0
+
     for (int i = 0; i < n; ++i) in >> inst.q[i];
     for (int j = 0; j < n; ++j) in >> inst.Q[j];
     for (int i = 0; i < n; ++i)
         for (int j = 0; j < n; ++j) in >> inst.d[i][j];
+    //upisavanje podataka
 
     int check = 0;
     in >> check;
     if (!in || check != 777)
         throw std::runtime_error("Kontrolni broj 777 nije procitan - fajl je neispravan: " + path);
+    //provera podataka
     return inst;
 }
 
-// ----------------------------------------------------------------------------
-//  Provera resenja nezavisno od CPLEX-a
-//  assign[i] = medijana kojoj je cvor i dodeljen
-// ----------------------------------------------------------------------------
-static bool validate(const Instance& inst, const std::vector<int>& assign,
-                     double reportedObj, std::string& msg) {
+
+static bool validate(const Instance& inst, const std::vector<int>& assign,double reportedObj, std::string& msg) {
     const int n = inst.n;
     std::vector<char> isMedian(n, 0);
     std::vector<double> load(n, 0.0);
@@ -122,9 +121,6 @@ static bool validate(const Instance& inst, const std::vector<int>& assign,
     return true;
 }
 
-// ----------------------------------------------------------------------------
-//  Zapis jednog reda u CSV (zaglavlje se pise samo ako fajl ne postoji)
-// ----------------------------------------------------------------------------
 struct Result {
     std::string instance, formulation, status, valid = "-";
     int n = 0, p = 0;
@@ -148,7 +144,6 @@ static void appendCsv(const std::string& path, const Result& r) {
     out << ',' << r.time << ',' << r.iterations << ',' << r.nodes << ',' << r.valid << '\n';
 }
 
-// ----------------------------------------------------------------------------
 int main(int argc, char** argv) {
     if (argc < 2) {
         std::cerr << "Upotreba: cpmp.exe instanca.txt [--bez4] [--tl 7200] [--threads 4] "
@@ -189,7 +184,6 @@ int main(int argc, char** argv) {
     const std::string tag = inst.name + "_" + res.formulation;
     const int n = inst.n;
 
-    // Folder outDir mora da postoji (napravi ga run_all.py ili rucno)
     std::ofstream logFile(outDir + "/" + tag + ".log");
     if (!logFile) {
         std::cerr << "GRESKA: folder '" << outDir << "' ne postoji - napravi ga pre pokretanja\n";
@@ -246,7 +240,7 @@ int main(int argc, char** argv) {
         cplex.setParam(IloCplex::Param::MIP::Tolerances::MIPGap, 0.0);   // trazimo pravi optimum
         cplex.setParam(IloCplex::Param::MIP::Strategy::File, 3);         // stablo na disk kad ponestane RAM-a
         cplex.setParam(IloCplex::Param::WorkDir, outDir.c_str());
-
+        cplex.setParam(IloCplex::Param::MIP::Limits::TreeMemory, 6000);   // max 6 GB za stablo (RAM + disk)
         double start = cplex.getCplexTime();
         bool found = cplex.solve();
         res.time = cplex.getCplexTime() - start;
